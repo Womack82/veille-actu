@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eaf1f6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0e1a22" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Veille actu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eaf1f6,#0e1a22);--ink:light-dark(#0b2230,#e6eef3);--mute:light-dark(#4a6577,#93a9b8);--line:light-dark(#d3e0e9,#22343f);--acc:light-dark(#e2483d,#ff7a6e);--soft:light-dark(#fff,#16252f);--card:light-dark(#fff,#16252f);--c:var(--acc);--fh:Fraunces,Georgia,serif;--fb:'DM Sans',system-ui,sans-serif;--fr:'DM Sans',system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:var(--fh);font-weight:500;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{border-bottom:3px solid var(--ink)}
+.mast{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;padding:22px 0 14px}
+.mast h1{font-size:clamp(34px,6vw,52px);letter-spacing:-.01em}
+.mast p{margin:0;color:var(--mute);font-size:14px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{padding:12px 14px;text-decoration:none;font-weight:600;font-size:15px;border-bottom:3px solid transparent;margin-bottom:-3px;white-space:nowrap}
+nav a[aria-current=page]{border-color:var(--acc);color:var(--acc)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;padding:26px 0 60px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}#side{display:none}#side.on{display:block}}
+.view[hidden]{display:none}
+.note{color:var(--mute);font-size:14px;margin:0 0 14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px}
+.chip{font:inherit;font-size:14px;padding:9px 14px;min-height:40px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lead{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;padding-bottom:24px;border-bottom:1px solid var(--line);margin-bottom:8px}
+@media(max-width:700px){.lead{grid-template-columns:minmax(0,1fr)}}
+.lead .big h2{font-size:clamp(28px,4vw,40px);margin:6px 0 12px}
+.lead .big p{font-size:17px;margin:0 0 10px}
+.lead .side article{padding:0 0 14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.lead .side article:last-child{border:0}
+article h3{font-size:20px;margin:4px 0 6px}
+article h3 a,article h2 a{text-decoration:none}article h3 a:hover,article h2 a:hover{text-decoration:underline}
+article p{margin:0 0 6px;font-size:15px}
+.meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.th{color:var(--c);font-weight:600;background:color-mix(in srgb,var(--c) 13%,transparent);padding:1px 8px;border-radius:4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:8px;flex:none}
+.row span{display:inline-flex;align-items:center}
+/* une couleur par catégorie (clair, sombre) */
+.c-inter{--c:light-dark(#c62828,#ff8a80)}.c-sante{--c:light-dark(#c2185b,#ff8fbd)}.c-soc{--c:light-dark(#7b1fa2,#d6a0f2)}
+.c-poli{--c:light-dark(#1d2bd8,#8d96ff)}.c-tech{--c:light-dark(#0271b0,#6cc4ff)}.c-eco{--c:light-dark(#00756a,#4fd1bd)}
+.c-clim{--c:light-dark(#2e7d32,#81c784)}.c-sport{--c:light-dark(#587400,#b5d33a)}.c-jeux{--c:light-dark(#8f6400,#f2c14e)}
+.c-cult{--c:light-dark(#d03e10,#ff9e7a)}.c-sci{--c:light-dark(#6d4c41,#d0ad9c)}.c-fd{--c:light-dark(#4f6672,#a7b6bf)}
+.imp{display:inline-flex;gap:2px}.imp i{width:6px;height:6px;border-radius:50%;background:var(--line)}.imp i.on{background:var(--acc)}
+.flag{font-size:12px;font-weight:600;padding:1px 7px;border-radius:4px;background:var(--soft);color:var(--acc)}
+.also{font-size:13px;color:var(--mute)}
+.also a{color:var(--mute)}
+.list article{padding:16px 0;border-bottom:1px solid var(--line)}
+article.pic{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:0 18px;align-items:start}
+article.pic>.img{grid-column:2;grid-row:1/span 5}
+.img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:6px;background:var(--soft)}
+.big article.pic{display:block}.big .img{aspect-ratio:16/9;margin-bottom:10px}
+.side article.pic{grid-template-columns:minmax(0,1fr) 96px}
+@media(max-width:500px){article.pic{grid-template-columns:minmax(0,1fr) 96px}}
+.day{font-family:var(--fh);font-size:22px;margin:28px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.more{margin:20px 0}
+/* matin */
+.brief{max-width:760px}
+.brief .intro{font-family:var(--fh);font-size:clamp(20px,2.6vw,25px);line-height:1.35;margin:10px 0 26px}
+.brief section{margin:0 0 26px}
+.brief h2{font-size:26px;padding-bottom:6px;border-bottom:2px solid var(--ink);margin-bottom:10px}
+.brief li{margin:0 0 10px}
+.brief ul{padding-left:20px;margin:0}
+.src{font-size:13px;color:var(--mute);white-space:nowrap}
+/* réglages */
+#side h2{font-size:24px;margin-bottom:4px}
+.rg{margin:18px 0 22px}
+.rg h3{font:600 14px var(--fb);margin:0 0 8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}
+.row span{font-size:15px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.seg button{font:600 14px var(--fb);width:34px;height:36px;border:0;border-left:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.kw{display:flex;gap:6px;margin-bottom:6px}
+.kw input{flex:1;font:16px var(--fb);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.kw button{font:600 14px var(--fb);padding:0 12px;border:1px solid var(--ink);border-radius:8px;background:var(--ink);color:var(--bg);cursor:pointer}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags button{font:13px var(--fb);padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.legend{font-size:13px;color:var(--mute);margin:0}
+.empty{padding:40px 0;color:var(--mute)}
+mark{background:light-dark(#fff3a8,#4a4210);color:inherit}
+/* lecture */
+main.reading{grid-template-columns:minmax(0,1fr)}main.reading #side{display:none}
+.reader{max-width:720px;margin:0 auto}
+.back{font:600 15px var(--fb);background:none;border:0;color:var(--acc);padding:10px 0;min-height:44px;cursor:pointer}
+.reader h1{font-size:clamp(30px,4.6vw,44px);margin:10px 0 14px}
+.reader .chapo{font-size:19px;line-height:1.5;margin:0 0 18px;font-weight:500}
+.reader .rimg{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin:8px 0 16px;background:var(--soft)}
+.reader .orig{font-size:14px;color:var(--mute);margin:-6px 0 14px}
+.rbody{font:18px/1.7 var(--fr)}
+.rbody p{margin:0 0 1.05em}.rbody h2,.rbody h3{font-size:24px;margin:1.4em 0 .5em}
+.rbody.dim{opacity:.55}
+.box{background:var(--soft);border-radius:8px;padding:14px 16px;margin:0 0 20px;font-size:15px}
+.box a{color:var(--acc);font-weight:600}
+.btn{font:600 15px var(--fb);padding:11px 18px;min-height:44px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.ghost{background:none;color:var(--acc)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 22px}
+.rfoot{border-top:1px solid var(--line);margin-top:30px;padding-top:18px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.rfoot .also a{color:var(--acc)}
+.meta a.trad{color:var(--acc);font-weight:600;text-decoration:none}.meta a.trad:hover{text-decoration:underline}
+/* style Doux */
+header{border-bottom:0}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
+.lead{border:0;gap:12px}
+.list article,.lead .side article,.lead .big article{background:var(--card);border-radius:20px;padding:14px;border:0;margin-bottom:10px}
+.img,.rimg{border-radius:14px}
+.th{border-radius:99px;padding:2px 10px}
+.chip{background:var(--card);border-color:transparent}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.day{border:0}
+.brief section{background:var(--card);border-radius:20px;padding:16px 20px}
+.brief h2{border:0}
+.rbody{font-size:17px}
+.box{background:var(--card)}
+.seg{background:var(--card)}
+.kw input{background:var(--card)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="mast"><h1>Veille actu</h1><div class="right"><p id="stamp">Chargement des nouvelles…</p></div></div>
+ <nav aria-label="Vues"><a href="#matin" id="n-matin">Le matin</a><a href="#fil" id="n-fil">Le fil</a><a href="#reglages" id="n-reg">Réglages</a></nav>
+</div></header>
+<main class="wrap cols">
+ <div>
+  <section class="view brief" id="v-matin">
+   <p class="note" id="b-date"></p>
+   <div id="b-body"><p class="empty">Le résumé du matin apparaîtra ici chaque jour vers 7 h.</p></div>
+  </section>
+  <section class="view" id="v-fil" hidden>
+   <div class="bar" id="regions" role="group" aria-label="Région"></div>
+   <div class="bar" role="group" aria-label="Tri">
+    <button class="chip" id="s-imp" aria-pressed="true">Les plus importantes</button>
+    <button class="chip" id="s-date" aria-pressed="false">Les plus récentes</button>
+    <span class="note" id="count" style="margin:0 0 0 6px"></span>
+   </div>
+   <div id="lead"></div>
+   <div id="list" class="list"></div>
+   <button class="chip more" id="more" hidden>Voir plus</button>
+  </section>
+ </div>
+ <aside id="side" aria-label="Réglages">
+  <h2>Mes réglages</h2>
+  <p class="legend">Par thème : 1 = seulement les grosses nouvelles qu'il faut savoir, 5 = je veux presque tout.</p>
+  <div class="rg"><h3>Thèmes</h3><div id="levels"></div></div>
+  <div class="rg"><h3>Plus de détail pour</h3><p class="legend" style="margin-bottom:6px">Ajoute des niveaux aux nouvelles de ces régions.</p><div id="bonus"></div></div>
+  <div class="rg"><h3>Mots-clés à suivre</h3><p class="legend" style="margin-bottom:6px">Toujours affichés et surlignés.</p>
+   <form class="kw" id="f-suivre"><input id="i-suivre" aria-label="Mot-clé à suivre" placeholder="ex. Nintendo"><button>Ajouter</button></form><div class="tags" id="t-suivre"></div></div>
+  <div class="rg"><h3>Mots-clés à bannir</h3><p class="legend" style="margin-bottom:6px">Jamais affichés.</p>
+   <form class="kw" id="f-bannir"><input id="i-bannir" aria-label="Mot-clé à bannir" placeholder="ex. Kardashian"><button>Ajouter</button></form><div class="tags" id="t-bannir"></div></div>
+  <p class="legend" id="savenote"></p>
+ </aside>
+</main>
+<script>
+{
+const THEMES=[["inter","International"],["poli","Politique"],["eco","Économie"],["soc","Société"],["tech","Tech et IA"],["sci","Sciences"],["clim","Climat et environnement"],["sante","Santé"],["cult","Culture"],["jeux","Jeux vidéo"],["sport","Sport"],["fd","Faits divers"]];
+const TH=Object.fromEntries(THEMES);
+const tc=k=>Object.hasOwn(TH,k)?"c-"+k:"";
+const REG={monde:"Monde",qc:"Québec",ca:"Canada",fr:"France",us:"États-Unis"};
+const BONUS=[["qc","Québec"],["fr","France"],["ca","Canada"]];
+const DEF={niveaux:Object.fromEntries(THEMES.map(t=>[t[0],3])),bonus:{qc:1,fr:1,ca:0},suivre:[],bannir:[]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safe=u=>typeof u==="string"&&u.startsWith("https://")?u:"";
+let prefs=load(),arts=[],region="tout",sort="imp",shown=40;
+
+function load(){try{const p=JSON.parse(localStorage.getItem("va-prefs"));if(p)return merge(p)}catch(e){}return structuredClone(DEF)}
+function merge(p){return{niveaux:{...DEF.niveaux,...(p.niveaux||{})},bonus:{...DEF.bonus,...(p.bonus||{})},suivre:Array.isArray(p.suivre)?p.suivre.map(String):[],bannir:Array.isArray(p.bannir)?p.bannir.map(String):[]}}
+function save(){try{localStorage.setItem("va-prefs",JSON.stringify(prefs))}catch(e){}}
+
+/* ---------- vues ---------- */
+let cur="matin";
+function route(){const h=location.hash.slice(1);
+ const v=h==="fil"?"fil":h==="reglages"?"reg":"matin";
+ $("v-matin").hidden=!(v==="matin"||(v==="reg"&&innerWidth>900));$("v-fil").hidden=v!=="fil";
+ $("side").classList.toggle("on",v==="reg");
+ for(const n of ["matin","fil","reg"]){if(n===v)$("n-"+n).setAttribute("aria-current","page");else $("n-"+n).removeAttribute("aria-current")}
+ cur=v}
+addEventListener("hashchange",route);
+
+/* ---------- réglages ---------- */
+function seg(name,val,max,min){let h="";for(let i=min;i<=max;i++)h+=`<button data-k="${name}" data-v="${i}" aria-pressed="${i===val}" aria-label="${i}">${min<0||name.startsWith("b:")?(i?"+"+i:"0"):i}</button>`;return`<div class="seg">${h}</div>`}
+function renderPrefs(){
+ $("levels").innerHTML=THEMES.map(([k,n])=>`<div class="row"><span class="c-${k}"><i class="dot"></i>${n}</span>${seg("n:"+k,prefs.niveaux[k],5,1)}</div>`).join("");
+ $("bonus").innerHTML=BONUS.map(([k,n])=>`<div class="row"><span>${n}</span>${seg("b:"+k,prefs.bonus[k]||0,2,0)}</div>`).join("");
+ for(const t of ["suivre","bannir"])$("t-"+t).innerHTML=prefs[t].map((w,i)=>`<button data-t="${t}" data-i="${i}" aria-label="Retirer ${esc(w)}">${esc(w)} ×</button>`).join("");
+}
+$("side").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.k){const[kind,k]=b.dataset.k.split(":");const v=+b.dataset.v;(kind==="n"?prefs.niveaux:prefs.bonus)[k]=v}
+ else if(b.dataset.t){prefs[b.dataset.t].splice(+b.dataset.i,1)}else return;
+ renderPrefs();renderFeed();save()});
+for(const t of ["suivre","bannir"])$("f-"+t).addEventListener("submit",e=>{e.preventDefault();const v=$("i-"+t).value.trim();if(v&&!prefs[t].includes(v)){prefs[t].push(v);$("i-"+t).value="";renderPrefs();renderFeed();save()}});
+
+/* ---------- fil ---------- */
+$("regions").innerHTML=[["tout","Tout"],["qc","Québec"],["ca","Canada"],["fr","France"],["monde","Monde"]].map(([k,n])=>`<button class="chip" data-r="${k}" aria-pressed="${k==="tout"}">${n}</button>`).join("");
+$("regions").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;region=b.dataset.r;shown=40;for(const x of $("regions").children)x.setAttribute("aria-pressed",x===b);renderFeed()});
+$("s-imp").onclick=()=>{sort="imp";$("s-imp").setAttribute("aria-pressed",true);$("s-date").setAttribute("aria-pressed",false);renderFeed()};
+$("s-date").onclick=()=>{sort="date";$("s-date").setAttribute("aria-pressed",true);$("s-imp").setAttribute("aria-pressed",false);renderFeed()};
+$("more").onclick=()=>{shown+=40;renderFeed()};
+
+const low=s=>String(s||"").toLowerCase();
+function hit(a,words){const t=low(a.t+" "+a.r+" "+(a.to||""));return words.find(w=>t.includes(low(w)))}
+function keep(a){
+ if(hit(a,prefs.bannir))return false;
+ if(region!=="tout"&&a.rg!==region&&!(region==="ca"&&a.rg==="qc"))return false;
+ if(hit(a,prefs.suivre))return true;
+ const lvl=Math.min(5,(prefs.niveaux[a.th]??3)+(prefs.bonus[a.rg]||0));
+ return (+a.i||1)>=6-lvl}
+function mark(s,words){let h=esc(s);for(const w of words){if(!w)continue;const re=new RegExp("("+esc(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi");h=h.replace(re,"<mark>$1</mark>")}return h}
+const fmtT=d=>{const x=new Date(d);return isNaN(x)?"":x.toLocaleTimeString("fr-CA",{hour:"2-digit",minute:"2-digit"})};
+const dayKey=d=>{const x=new Date(d);return isNaN(x)?"":x.toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long"})};
+const rl=a=>safe(a.u);
+const ext=()=>' target="_blank" rel="noopener"';
+const gi=g=>Math.max(...g.map(x=>+x.i||1));
+function card(g,big){const a=g[0],u=safe(a.u),I=gi(g);const seenS=new Set([a.s]);const others=g.slice(1).filter(x=>safe(x.u)&&!seenS.has(x.s)&&seenS.add(x.s));
+ const imp=`<span class="imp" aria-label="Importance ${I} sur 5">${[1,2,3,4,5].map(i=>`<i class="${i<=I?"on":""}"></i>`).join("")}</span>`;
+ const im=g.map(x=>safe(x.im)).find(Boolean);
+ return`<article class="${tc(a.th)}${im?" pic":""}">${im?`<img class="img" src="${esc(im)}" alt="" referrerpolicy="no-referrer" loading="${big?"eager":"lazy"}" onerror="this.remove();this.closest('article')?.classList.remove('pic')">`:""}<div class="meta"><span class="th ${tc(a.th)}">${esc(TH[a.th]||"Divers")}</span><span>${esc(REG[a.rg]||"")}</span>${imp}</div>
+ ${big?"<h2>":"<h3>"}<a href="${esc(rl(a))}"${ext(a)}>${mark(a.t,prefs.suivre)}</a>${big?"</h2>":"</h3>"}
+ ${a.r?`<p>${mark(a.r,prefs.suivre)}</p>`:""}
+ <div class="meta"><span>${esc(a.s)}</span><span>${fmtT(a.d)}</span></div>
+ ${others.length?`<div class="also">Aussi : ${others.map(x=>`<a href="${esc(rl(x))}"${ext(x)}>${esc(x.s)}</a>`).join(", ")}</div>`:""}</article>`}
+/* dans un groupe : d'abord le français, puis le plus important */
+const rank=(x,y)=>(!!x.en-!!y.en)||(y.i-x.i);
+function groups(list){const m=new Map();for(const a of list){const k=a.g||a.u;if(!m.has(k))m.set(k,[]);m.get(k).push(a)}
+ return[...m.values()].map(g=>g.sort(rank))}
+function renderFeed(){
+ const vis=arts.filter(keep);const gs=groups(vis);
+ const byImp=(x,y)=>(gi(y)-gi(x))||(new Date(y[0].d)-new Date(x[0].d));
+ const byDate=(x,y)=>new Date(y[0].d)-new Date(x[0].d);
+ $("count").textContent=arts.length?`${gs.length} nouvelles sur ${arts.length} articles`:"";
+ if(!arts.length){$("lead").innerHTML="";$("list").innerHTML=`<p class="empty">Aucune nouvelle pour l'instant. Le fil se remplit à chaque collecte, plusieurs fois par jour.</p>`;$("more").hidden=true;return}
+ if(!gs.length){$("lead").innerHTML="";$("list").innerHTML=`<p class="empty">Rien ne passe tes filtres ici. Monte un thème ou change de région.</p>`;$("more").hidden=true;return}
+ if(sort==="imp"){
+  const recent=gs.filter(g=>Date.now()-new Date(g[0].d)<36e5*30).sort(byImp);
+  const top=(recent.length>=4?recent:gs.slice().sort(byImp)).slice(0,4);
+  $("lead").innerHTML=`<div class="lead"><div class="big">${card(top[0],true)}</div><div class="side">${top.slice(1).map(g=>card(g)).join("")}</div></div>`;
+  const rest=gs.filter(g=>!top.includes(g)).sort(byImp);
+  $("list").innerHTML=rest.slice(0,shown).map(g=>card(g)).join("");$("more").hidden=rest.length<=shown;
+ }else{
+  $("lead").innerHTML="";const rest=gs.sort(byDate).slice(0,shown);let day="",h="";
+  for(const g of rest){const k=dayKey(g[0].d);if(k!==day){day=k;h+=`<h2 class="day">${esc(k)}</h2>`}h+=card(g)}
+  $("list").innerHTML=h;$("more").hidden=gs.length<=shown}}
+
+/* ---------- matin ---------- */
+let brief=null;
+function renderBrief(b){
+ if(b)brief=b;b=brief;if(!b)return;
+ $("b-date").textContent="Résumé du "+(new Date(b.date+"T12:00").toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long",year:"numeric"}));
+ const byU=new Map(arts.map(a=>[a.u,a]));
+ /* lien vers la version française du même événement si elle existe */
+ const best=a=>{if(!a)return null;const g=a.g?arts.filter(x=>x.g===a.g).sort(rank):[a];return g[0]||a};
+ const secs=Array.isArray(b.sections)?b.sections:[];
+ $("b-body").innerHTML=`<p class="intro">${esc(b.intro)}</p>`+secs.map(s=>`<section><h2>${esc(s.titre)}</h2><ul>${(Array.isArray(s.points)?s.points:[]).map(p=>{const u=safe(p.u);const a=best(byU.get(u));
+  const href=a?rl(a):u,lab=a?a.s:(p.s||"Source");
+  return`<li>${esc(p.texte)} ${href?`<a class="src" href="${esc(href)}"${a?ext(a):' target="_blank" rel="noopener"'}>${esc(lab)}</a>`:""}</li>`}).join("")}</ul></section>`).join("");}
+
+/* ---------- données ---------- */
+renderPrefs();route();renderFeed();
+const bust="?t="+Date.now();
+fetch("articles.json"+bust).then(r=>r.ok?r.json():Promise.reject()).then(x=>{
+ arts=(Array.isArray(x.articles)?x.articles:[]).filter(a=>a&&safe(a.u));
+ $("stamp").textContent=x.maj?"Dernière collecte : "+new Date(x.maj).toLocaleString("fr-CA",{weekday:"long",hour:"2-digit",minute:"2-digit"}):"";
+ renderFeed();renderBrief()}).catch(()=>{$("stamp").textContent="Aucune collecte pour l'instant."});
+fetch("matin.json"+bust).then(r=>r.ok?r.json():null).then(renderBrief).catch(()=>{});
+$("savenote").textContent="Réglages gardés sur cet appareil.";
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+[
+ {"source": "Radio-Canada", "langue": "fr", "rubrique": "Grands titres", "url": "https://ici.radio-canada.ca/rss/4159"},
+ {"source": "Radio-Canada", "langue": "fr", "rubrique": "International", "url": "https://ici.radio-canada.ca/rss/96"},
+ {"source": "Radio-Canada", "langue": "fr", "rubrique": "Québec", "url": "https://ici.radio-canada.ca/rss/1000057"},
+ {"source": "La Presse", "langue": "fr", "rubrique": "Actualités", "url": "https://www.lapresse.ca/actualites/rss"},
+ {"source": "La Presse", "langue": "fr", "rubrique": "International", "url": "https://www.lapresse.ca/international/rss"},
+ {"source": "La Presse", "langue": "fr", "rubrique": "Affaires", "url": "https://www.lapresse.ca/affaires/rss"},
+ {"source": "Le Monde", "langue": "fr", "rubrique": "À la une", "url": "https://www.lemonde.fr/rss/une.xml"},
+ {"source": "Le Monde", "langue": "fr", "rubrique": "International", "url": "https://www.lemonde.fr/international/rss_full.xml"},
+ {"source": "Le Monde", "langue": "fr", "rubrique": "France", "url": "https://www.lemonde.fr/politique/rss_full.xml"},
+ {"source": "Le Monde", "langue": "fr", "rubrique": "Sciences", "url": "https://www.lemonde.fr/sciences/rss_full.xml"},
+ {"source": "Konbini", "langue": "fr", "rubrique": "", "url": "https://www.konbini.com/fr/feed/"},
+ {"source": "Jeuxvideo.com", "langue": "fr", "rubrique": "", "url": "https://www.jeuxvideo.com/rss/rss.xml"},
+ {"source": "Franceinfo", "langue": "fr", "rubrique": "Titres", "url": "https://www.francetvinfo.fr/titres.rss"},
+ {"source": "Franceinfo", "langue": "fr", "rubrique": "Monde", "url": "https://www.francetvinfo.fr/monde.rss"},
+ {"source": "Franceinfo", "langue": "fr", "rubrique": "Politique", "url": "https://www.francetvinfo.fr/politique.rss"},
+ {"source": "Le Devoir", "langue": "fr", "rubrique": "Manchettes", "url": "https://www.ledevoir.com/rss/manchettes.xml"},
+ {"source": "Le Devoir", "langue": "fr", "rubrique": "Politique", "url": "https://www.ledevoir.com/rss/section/politique.xml"}
+]
