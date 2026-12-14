@@ -6,3 +6,4 @@ brief_src.json
 journal.txt
 CONSIGNES.md
 __pycache__/
+.claude/
