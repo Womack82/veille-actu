@@ -179,6 +179,12 @@ header{border-bottom:0}
 </nav>
 <script>
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* mise à jour immédiate : au retour au premier plan, recharge si la page en ligne a changé */
+let pageRef=null;const lirePage=()=>fetch("index.html",{cache:"no-store"}).then(r=>r.ok?r.text():null).catch(()=>null);
+lirePage().then(t=>{pageRef=t});
+document.addEventListener("visibilitychange",async()=>{if(document.visibilityState!=="visible")return;
+ const t=await lirePage();if(t&&pageRef&&t!==pageRef){location.reload();return}
+ if(typeof window.vaRecharger==="function")window.vaRecharger()});
 /* zoom bloqué (Safari ignore user-scalable=no) */
 for(const ev of ["gesturestart","gesturechange"])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
@@ -350,12 +356,13 @@ function openReader(id){
 
 /* ---------- données ---------- */
 renderPrefs();route();renderFeed();
-const bust="?t="+Date.now();
-fetch("articles.json"+bust).then(r=>r.ok?r.json():Promise.reject()).then(x=>{
- arts=(Array.isArray(x.articles)?x.articles:[]).filter(a=>a&&safe(a.u));
+function charger(){const bust="?t="+Date.now();
+fetch("articles.json"+bust,{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(x=>{
+ const fresh=(Array.isArray(x.articles)?x.articles:[]).filter(a=>a&&safe(a.u));
  $("stamp").textContent=x.maj?"Dernière collecte : "+new Date(x.maj).toLocaleString("fr-CA",{weekday:"long",hour:"2-digit",minute:"2-digit"}):"";
- renderFeed();renderBrief();if(cur==="lire")openReader(location.hash.slice(6))}).catch(()=>{$("stamp").textContent="Aucune collecte pour l'instant."});
-fetch("matin.json"+bust).then(r=>r.ok?r.json():null).then(renderBrief).catch(()=>{});
+ const first=!arts.length;arts=fresh;renderFeed();renderBrief();if(first&&cur==="lire")openReader(location.hash.slice(6))}).catch(()=>{$("stamp").textContent="Aucune collecte pour l'instant."});
+fetch("matin.json"+bust,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(renderBrief).catch(()=>{})}
+charger();window.vaRecharger=charger;
 $("savenote").textContent="Réglages gardés sur cet appareil.";
 }
 </script>
