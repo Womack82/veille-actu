@@ -39,7 +39,8 @@ Heure de référence : Montréal. `TZ=America/Toronto date '+%H'` donne l'heure 
    - Les réglages de l'utilisateur restent dans son navigateur : rédiger avec niveau 3 partout, bonus +1 pour Québec et France,
      sauf préférences notées dans `preferences.txt` (s'il existe).
    - Lire `articles.json` (dernières 24 h).
-   - Écrire `brief_src.json` : `{"date":"AAAA-MM-JJ","intro":"2-3 phrases","sections":[{"titre":"…","points":[{"texte":"…","u":"https://…","s":"Source"}]}]}`
+   - Écrire `brief_src.json` : `{"date":"AAAA-MM-JJ","intro":"2-3 phrases","sections":[{"titre":"…","points":[{"texte":"…","u":"https://…","s":"Source","th":"inter"}]}]}`
+     Chaque point a son thème `th` (mêmes codes que la classification) : l'app l'affiche en pastille de couleur.
      Sections : « À savoir absolument », « Québec et Canada », « France », « Monde », puis les thèmes où le niveau est à 4 ou 5 (ex. « Tech, culture et jeux vidéo »).
      Respecter les niveaux : un thème à 1 n'apparaît que pour les importances 5. Mettre en avant les mots-clés suivis, exclure les bannis.
      En français, phrases courtes et factuelles, 15 à 25 points au total.
