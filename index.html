@@ -127,6 +127,11 @@ header{border-bottom:0}
 .chip{background:var(--card);border-color:transparent}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .day{border:0}
+/* filtre par catégorie : une seule ligne qui défile */
+#themes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px 10px;padding:3px 20px}
+#themes::-webkit-scrollbar{display:none}
+#themes .chip{flex:none;display:inline-flex;align-items:center}#themes .chip[hidden]{display:none}
+#themes .nb{margin-left:6px;font-size:12px;opacity:.65}
 .brief section{background:var(--card);border-radius:20px;padding:16px 20px}
 .brief h2{border:0}
 .rbody{font-size:17px}
@@ -137,7 +142,7 @@ header{border-bottom:0}
 </head>
 <body>
 <header><div class="wrap">
- <div class="mast"><div><h1>Veille actu</h1><p id="stamp">Chargement des nouvelles…</p><p class="ver">Version 3</p></div>
+ <div class="mast"><div><h1>Veille actu</h1><p id="stamp">Chargement des nouvelles…</p><p class="ver">Version 4</p></div>
   <a href="#reglages" id="n-reg" class="gear" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.4 7.4 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 2.6-1.5l2.4 1 2-3.4-2-1.6Z"/></svg></a></div>
 </div></header>
 <main class="wrap cols">
@@ -147,6 +152,7 @@ header{border-bottom:0}
    <div id="b-body"><p class="empty">Le résumé du matin apparaîtra ici chaque jour vers 7 h.</p></div>
   </section>
   <section class="view" id="v-fil" hidden>
+   <div class="bar" id="themes" role="group" aria-label="Catégorie"></div>
    <div class="bar" id="regions" role="group" aria-label="Région"></div>
    <div class="bar" role="group" aria-label="Tri">
     <button class="chip" id="s-imp" aria-pressed="true">Les plus importantes</button>
@@ -198,14 +204,17 @@ const DEF={niveaux:Object.fromEntries(THEMES.map(t=>[t[0],3])),bonus:{qc:1,fr:1,
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safe=u=>typeof u==="string"&&u.startsWith("https://")?u:"";
-let prefs=load(),arts=[],region="tout",sort="imp",shown=40;
+let prefs=load(),arts=[],region="tout",theme="tout",sort="imp",shown=40;
 
 function load(){try{const p=JSON.parse(localStorage.getItem("va-prefs"));if(p)return merge(p)}catch(e){}return structuredClone(DEF)}
 function merge(p){return{niveaux:{...DEF.niveaux,...(p.niveaux||{})},bonus:{...DEF.bonus,...(p.bonus||{})},suivre:Array.isArray(p.suivre)?p.suivre.map(String):[],bannir:Array.isArray(p.bannir)?p.bannir.map(String):[]}}
 function save(){try{localStorage.setItem("va-prefs",JSON.stringify(prefs))}catch(e){}}
 
 /* ---------- vues ---------- */
-let cur="matin",from="fil";const scrolls={};
+let cur="matin",from="fil",enHaut=false;const scrolls={};
+/* le menu du bas ramène toujours en haut de page */
+document.querySelector(".barre-bas").addEventListener("click",e=>{const a=e.target.closest("a");if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ if(location.hash===a.hash){e.preventDefault();scrollTo(0,0)}else enHaut=true});
 function route(){const h=location.hash.slice(1);
  const v=h.startsWith("lire-")?"lire":h==="fil"?"fil":h==="reglages"?"reg":"matin";
  if(cur!=="lire")scrolls[cur]=scrollY;
@@ -217,7 +226,9 @@ function route(){const h=location.hash.slice(1);
  for(const n of ["matin","fil","reg"]){if(n===nav)$("n-"+n).setAttribute("aria-current","page");else $("n-"+n).removeAttribute("aria-current")}
  const was=cur;cur=v;
  if(v==="lire"){openReader(h.slice(5));scrollTo(0,0)}
- else if(was==="lire")requestAnimationFrame(()=>scrollTo(0,scrolls[v]||0))}
+ else if(enHaut)scrollTo(0,0);
+ else if(was==="lire")requestAnimationFrame(()=>scrollTo(0,scrolls[v]||0));
+ enHaut=false}
 addEventListener("hashchange",route);
 addEventListener("keydown",e=>{if(e.key==="Escape"&&cur==="lire")goBack()});
 function goBack(){if(history.length>1&&backable)history.back();else location.hash="#"+(from==="reg"?"reglages":from)}
@@ -258,6 +269,9 @@ for(const t of ["suivre","bannir"])$("f-"+t).addEventListener("submit",e=>{e.pre
 /* ---------- fil ---------- */
 $("regions").innerHTML=[["tout","Tout"],["qc","Québec"],["ca","Canada"],["fr","France"],["monde","Monde"]].map(([k,n])=>`<button class="chip" data-r="${k}" aria-pressed="${k==="tout"}">${n}</button>`).join("");
 $("regions").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;region=b.dataset.r;shown=40;for(const x of $("regions").children)x.setAttribute("aria-pressed",x===b);renderFeed()});
+$("themes").innerHTML=[["tout","Toutes"],...THEMES].map(([k,n])=>`<button class="chip ${tc(k)}" data-th="${k}" aria-pressed="${k==="tout"}">${k==="tout"?"":'<i class="dot"></i>'}${n}<span class="nb"></span></button>`).join("");
+$("themes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;theme=b.dataset.th;shown=40;for(const x of $("themes").children)x.setAttribute("aria-pressed",x===b);
+ b.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});renderFeed()});
 $("s-imp").onclick=()=>{sort="imp";$("s-imp").setAttribute("aria-pressed",true);$("s-date").setAttribute("aria-pressed",false);renderFeed()};
 $("s-date").onclick=()=>{sort="date";$("s-date").setAttribute("aria-pressed",true);$("s-imp").setAttribute("aria-pressed",false);renderFeed()};
 $("more").onclick=()=>{shown+=40;renderFeed()};
@@ -290,12 +304,15 @@ const rank=(x,y)=>(!!x.en-!!y.en)||(!!y.tx-!!x.tx)||(y.i-x.i);
 function groups(list){const m=new Map();for(const a of list){const k=a.g||a.u;if(!m.has(k))m.set(k,[]);m.get(k).push(a)}
  return[...m.values()].map(g=>g.sort(rank))}
 function renderFeed(){
- const vis=arts.filter(keep);const gs=groups(vis);
+ const all=groups(arts.filter(keep));
+ /* nombre de nouvelles par catégorie ; les catégories vides sont cachées */
+ for(const b of $("themes").children){const k=b.dataset.th,n=k==="tout"?all.length:all.filter(g=>g[0].th===k).length;b.lastChild.textContent=n||"";b.hidden=!n&&k!=="tout"&&k!==theme}
+ const gs=theme==="tout"?all:all.filter(g=>g[0].th===theme);
  const byImp=(x,y)=>(gi(y)-gi(x))||(new Date(y[0].d)-new Date(x[0].d));
  const byDate=(x,y)=>new Date(y[0].d)-new Date(x[0].d);
  $("count").textContent=arts.length?`${gs.length} nouvelles sur ${arts.length} articles`:"";
  if(!arts.length){$("lead").innerHTML="";$("list").innerHTML=`<p class="empty">Aucune nouvelle pour l'instant. Le fil se remplit à chaque collecte, plusieurs fois par jour.</p>`;$("more").hidden=true;return}
- if(!gs.length){$("lead").innerHTML="";$("list").innerHTML=`<p class="empty">Rien ne passe tes filtres ici. Monte un thème ou change de région.</p>`;$("more").hidden=true;return}
+ if(!gs.length){$("lead").innerHTML="";$("list").innerHTML=`<p class="empty">Rien ne passe tes filtres ici. Monte le niveau du thème dans les réglages, ou change de catégorie ou de région.</p>`;$("more").hidden=true;return}
  if(sort==="imp"){
   const recent=gs.filter(g=>Date.now()-new Date(g[0].d)<36e5*30).sort(byImp);
   const top=(recent.length>=4?recent:gs.slice().sort(byImp)).slice(0,4);
