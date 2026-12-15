@@ -148,6 +148,7 @@ nav a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
    <div id="list" class="list"></div>
    <button class="chip more" id="more" hidden>Voir plus</button>
   </section>
+  <section class="view reader" id="v-lire" hidden aria-live="polite"></section>
  </div>
  <aside id="side" aria-label="Réglages">
   <h2>Mes réglages</h2>
@@ -158,6 +159,8 @@ nav a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
    <form class="kw" id="f-suivre"><input id="i-suivre" aria-label="Mot-clé à suivre" placeholder="ex. Nintendo"><button>Ajouter</button></form><div class="tags" id="t-suivre"></div></div>
   <div class="rg"><h3>Mots-clés à bannir</h3><p class="legend" style="margin-bottom:6px">Jamais affichés.</p>
    <form class="kw" id="f-bannir"><input id="i-bannir" aria-label="Mot-clé à bannir" placeholder="ex. Kardashian"><button>Ajouter</button></form><div class="tags" id="t-bannir"></div></div>
+  <div class="rg"><h3>Lecture dans l'app</h3><p class="legend" id="k-etat" style="margin-bottom:6px"></p>
+   <form class="kw" id="f-cle"><input id="i-cle" type="password" autocomplete="off" aria-label="Clé de lecture" placeholder="Colle ta clé de lecture"><button>Activer</button></form></div>
   <p class="legend" id="savenote"></p>
  </aside>
 </main>
@@ -179,14 +182,42 @@ function merge(p){return{niveaux:{...DEF.niveaux,...(p.niveaux||{})},bonus:{...D
 function save(){try{localStorage.setItem("va-prefs",JSON.stringify(prefs))}catch(e){}}
 
 /* ---------- vues ---------- */
-let cur="matin";
+let cur="matin",from="fil";const scrolls={};
 function route(){const h=location.hash.slice(1);
- const v=h==="fil"?"fil":h==="reglages"?"reg":"matin";
- $("v-matin").hidden=!(v==="matin"||(v==="reg"&&innerWidth>900));$("v-fil").hidden=v!=="fil";
+ const v=h.startsWith("lire-")?"lire":h==="fil"?"fil":h==="reglages"?"reg":"matin";
+ if(cur!=="lire")scrolls[cur]=scrollY;
+ if(v==="lire"&&cur!=="lire")from=cur;
+ $("v-matin").hidden=!(v==="matin"||(v==="reg"&&innerWidth>900));$("v-fil").hidden=v!=="fil";$("v-lire").hidden=v!=="lire";
+ document.querySelector("main").classList.toggle("reading",v==="lire");
  $("side").classList.toggle("on",v==="reg");
- for(const n of ["matin","fil","reg"]){if(n===v)$("n-"+n).setAttribute("aria-current","page");else $("n-"+n).removeAttribute("aria-current")}
- cur=v}
+ const nav=v==="lire"?from:v;
+ for(const n of ["matin","fil","reg"]){if(n===nav)$("n-"+n).setAttribute("aria-current","page");else $("n-"+n).removeAttribute("aria-current")}
+ const was=cur;cur=v;
+ if(v==="lire"){openReader(h.slice(5));scrollTo(0,0)}
+ else if(was==="lire")requestAnimationFrame(()=>scrollTo(0,scrolls[v]||0))}
 addEventListener("hashchange",route);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&cur==="lire")goBack()});
+function goBack(){if(history.length>1&&backable)history.back();else location.hash="#"+(from==="reg"?"reglages":from)}
+let backable=false;addEventListener("hashchange",()=>{backable=true});
+
+/* ---------- clé de lecture (les textes publiés sont chiffrés) ---------- */
+function getCle(){try{return localStorage.getItem("va-cle")||""}catch(e){return""}}
+function setCle(k){k=String(k||"").trim();if(!/^[A-Za-z0-9_-]{40,50}$/.test(k))return false;try{localStorage.setItem("va-cle",k)}catch(e){return false}cleEtat();return true}
+function cleEtat(){$("k-etat").textContent=getCle()?"Activée sur cet appareil : les articles s'ouvrent ici.":"Pas encore activée sur cet appareil : ouvre ton lien d'activation ou colle ta clé."}
+if(location.hash.startsWith("#cle=")){setCle(location.hash.slice(5));history.replaceState(null,"",location.pathname+location.search+"#matin")}
+$("f-cle").addEventListener("submit",e=>{e.preventDefault();const ok=setCle($("i-cle").value);$("i-cle").value="";if(!ok)$("k-etat").textContent="Cette clé n'est pas valide."});
+cleEtat();
+let kenc=null;
+async function dechiffre(buf){
+ if(!kenc){const k=getCle();const raw=Uint8Array.from(atob(k.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-k.length%4)%4)),c=>c.charCodeAt(0));
+  const ki=await crypto.subtle.importKey("raw",raw,{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  const ke=await crypto.subtle.sign("HMAC",ki,new TextEncoder().encode("enc"));
+  kenc=await crypto.subtle.importKey("raw",ke,{name:"HMAC",hash:"SHA-256"},false,["sign"])}
+ const b=new Uint8Array(buf);if(b.length<20||String.fromCharCode(b[0],b[1],b[2])!=="VA1")throw new Error("format");
+ const nonce=b.subarray(3,19),ct=b.subarray(19),n=Math.ceil(ct.length/32);
+ const ks=await Promise.all(Array.from({length:n},(_,i)=>{const m=new Uint8Array(20);m.set(nonce);new DataView(m.buffer).setUint32(16,i);return crypto.subtle.sign("HMAC",kenc,m)}));
+ const out=new Uint8Array(ct.length);ks.forEach((k,i)=>{const kb=new Uint8Array(k);for(let j=0;j<32&&i*32+j<ct.length;j++)out[i*32+j]=ct[i*32+j]^kb[j]});
+ return await new Response(new Blob([out]).stream().pipeThrough(new DecompressionStream("deflate"))).json()}
 
 /* ---------- réglages ---------- */
 function seg(name,val,max,min){let h="";for(let i=min;i<=max;i++)h+=`<button data-k="${name}" data-v="${i}" aria-pressed="${i===val}" aria-label="${i}">${min<0||name.startsWith("b:")?(i?"+"+i:"0"):i}</button>`;return`<div class="seg">${h}</div>`}
@@ -219,19 +250,20 @@ function keep(a){
 function mark(s,words){let h=esc(s);for(const w of words){if(!w)continue;const re=new RegExp("("+esc(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi");h=h.replace(re,"<mark>$1</mark>")}return h}
 const fmtT=d=>{const x=new Date(d);return isNaN(x)?"":x.toLocaleTimeString("fr-CA",{hour:"2-digit",minute:"2-digit"})};
 const dayKey=d=>{const x=new Date(d);return isNaN(x)?"":x.toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long"})};
-const rl=a=>safe(a.u);
-const ext=()=>' target="_blank" rel="noopener"';
+const okId=id=>typeof id==="string"&&/^[a-f0-9]{6,40}$/.test(id);
+const rl=a=>okId(a.id)?"#lire-"+a.id:safe(a.u);
+const ext=a=>okId(a.id)?"":' target="_blank" rel="noopener"';
 const gi=g=>Math.max(...g.map(x=>+x.i||1));
 function card(g,big){const a=g[0],u=safe(a.u),I=gi(g);const seenS=new Set([a.s]);const others=g.slice(1).filter(x=>safe(x.u)&&!seenS.has(x.s)&&seenS.add(x.s));
  const imp=`<span class="imp" aria-label="Importance ${I} sur 5">${[1,2,3,4,5].map(i=>`<i class="${i<=I?"on":""}"></i>`).join("")}</span>`;
  const im=g.map(x=>safe(x.im)).find(Boolean);
- return`<article class="${tc(a.th)}${im?" pic":""}">${im?`<img class="img" src="${esc(im)}" alt="" referrerpolicy="no-referrer" loading="${big?"eager":"lazy"}" onerror="this.remove();this.closest('article')?.classList.remove('pic')">`:""}<div class="meta"><span class="th ${tc(a.th)}">${esc(TH[a.th]||"Divers")}</span><span>${esc(REG[a.rg]||"")}</span>${imp}</div>
+ return`<article class="${tc(a.th)}${im?" pic":""}">${im?`<img class="img" src="${esc(im)}" alt="" referrerpolicy="no-referrer" loading="${big?"eager":"lazy"}" onerror="this.remove();this.closest('article')?.classList.remove('pic')">`:""}<div class="meta"><span class="th ${tc(a.th)}">${esc(TH[a.th]||"Divers")}</span><span>${esc(REG[a.rg]||"")}</span>${imp}${a.en?'<span class="flag">En anglais</span>':""}</div>
  ${big?"<h2>":"<h3>"}<a href="${esc(rl(a))}"${ext(a)}>${mark(a.t,prefs.suivre)}</a>${big?"</h2>":"</h3>"}
  ${a.r?`<p>${mark(a.r,prefs.suivre)}</p>`:""}
- <div class="meta"><span>${esc(a.s)}</span><span>${fmtT(a.d)}</span></div>
+ <div class="meta"><span>${esc(a.s)}</span><span>${fmtT(a.d)}</span>${a.tx?"":`<span>Sur le site</span>`}</div>
  ${others.length?`<div class="also">Aussi : ${others.map(x=>`<a href="${esc(rl(x))}"${ext(x)}>${esc(x.s)}</a>`).join(", ")}</div>`:""}</article>`}
-/* dans un groupe : d'abord le français, puis le plus important */
-const rank=(x,y)=>(!!x.en-!!y.en)||(y.i-x.i);
+/* dans un groupe : d'abord le français, puis lisible dans l'app, puis le plus important */
+const rank=(x,y)=>(!!x.en-!!y.en)||(!!y.tx-!!x.tx)||(y.i-x.i);
 function groups(list){const m=new Map();for(const a of list){const k=a.g||a.u;if(!m.has(k))m.set(k,[]);m.get(k).push(a)}
  return[...m.values()].map(g=>g.sort(rank))}
 function renderFeed(){
@@ -265,13 +297,47 @@ function renderBrief(b){
   const href=a?rl(a):u,lab=a?a.s:(p.s||"Source");
   return`<li>${esc(p.texte)} ${href?`<a class="src" href="${esc(href)}"${a?ext(a):' target="_blank" rel="noopener"'}>${esc(lab)}</a>`:""}</li>`}).join("")}</ul></section>`).join("");}
 
+/* ---------- lecture ---------- */
+const fmtD=d=>{const x=new Date(d);return isNaN(x)?"":x.toLocaleString("fr-CA",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})};
+const blocsHtml=bs=>bs.map(([k,s])=>k==="h2"||k==="h3"?`<h2>${esc(s)}</h2>`:`<p>${esc(s)}</p>`).join("");
+let rdToken=0;
+function openReader(id){
+ const box=$("v-lire");const tok=++rdToken;
+ if(!arts.length){box.innerHTML=`<p class="empty">Chargement de l'article…</p>`;return}
+ const a=arts.find(x=>x.id===id);
+ if(!a){box.innerHTML=`<button class="back" id="rd-back">← Retour</button><p class="empty">Cet article n'est plus dans l'app (on garde 3 jours de nouvelles).</p>`;$("rd-back").onclick=goBack;return}
+ const g=a.g?arts.filter(x=>x.g===a.g&&x!==a).sort(rank):[];
+ const fr=a.en?g.find(x=>!x.en):null;
+ const im=safe(a.im);
+ const tx=typeof a.tx==="string"&&/^txt\/[a-f0-9]+\.bin$/.test(a.tx)?a.tx:"";
+ const u=safe(a.u);const seenS=new Set([a.s]);const others=g.filter(x=>!seenS.has(x.s)&&seenS.add(x.s));
+ const cle=!!getCle();
+ box.innerHTML=`<button class="back" id="rd-back">← Retour</button>
+  <div class="meta"><span class="th ${tc(a.th)}">${esc(TH[a.th]||"Divers")}</span><span>${esc(REG[a.rg]||"")}</span><span>${esc(a.s)}</span><span>${esc(fmtD(a.d))}</span>${a.en?'<span class="flag">En anglais</span>':""}</div>
+  <h1>${esc(a.t)}</h1>
+  ${im?`<img class="rimg" src="${esc(im)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:""}
+  ${a.r?`<p class="chapo">${esc(a.r)}</p>`:""}
+  ${fr?`<div class="box">Cette nouvelle existe aussi en français : <a href="${esc(rl(fr))}">${esc(fr.t)} (${esc(fr.s)})</a></div>`:""}
+  <div class="rbody" id="rd-body">${!tx?`<div class="box">${esc(a.s)} ne permet pas d'afficher cet article ici : le texte complet est sur son site.</div>`
+   :cle?`<p class="note">Chargement du texte…</p>`:`<div class="box">Pour lire les articles ici, active la lecture dans l'app sur cet appareil : <a href="#reglages">Réglages</a>.</div>`}</div>
+  <div class="rfoot">${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">Lire sur ${esc(a.s)} ↗</a>`:""}
+   ${others.length?`<span class="also">Aussi couvert par : ${others.map(x=>`<a href="${esc(rl(x))}"${ext(x)}>${esc(x.s)}</a>`).join(", ")}</span>`:""}</div>`;
+ $("rd-back").onclick=goBack;
+ if(!tx||!cle)return;
+ fetch(tx).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(dechiffre).then(d=>{
+  if(tok!==rdToken)return;
+  const bs=(Array.isArray(d.b)?d.b:[]).filter(x=>Array.isArray(x)&&typeof x[1]==="string");
+  $("rd-body").innerHTML=blocsHtml(bs)
+ }).catch(()=>{if(tok===rdToken)$("rd-body").innerHTML=`<div class="box">Le texte n'a pas pu être ouvert : vérifie ta clé de lecture dans les réglages, ou lis l'article sur le site.</div>`});
+}
+
 /* ---------- données ---------- */
 renderPrefs();route();renderFeed();
 const bust="?t="+Date.now();
 fetch("articles.json"+bust).then(r=>r.ok?r.json():Promise.reject()).then(x=>{
  arts=(Array.isArray(x.articles)?x.articles:[]).filter(a=>a&&safe(a.u));
  $("stamp").textContent=x.maj?"Dernière collecte : "+new Date(x.maj).toLocaleString("fr-CA",{weekday:"long",hour:"2-digit",minute:"2-digit"}):"";
- renderFeed();renderBrief()}).catch(()=>{$("stamp").textContent="Aucune collecte pour l'instant."});
+ renderFeed();renderBrief();if(cur==="lire")openReader(location.hash.slice(6))}).catch(()=>{$("stamp").textContent="Aucune collecte pour l'instant."});
 fetch("matin.json"+bust).then(r=>r.ok?r.json():null).then(renderBrief).catch(()=>{});
 $("savenote").textContent="Réglages gardés sur cet appareil.";
 }

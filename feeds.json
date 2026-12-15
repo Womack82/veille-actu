@@ -15,5 +15,6 @@
  {"source": "Franceinfo", "langue": "fr", "rubrique": "Monde", "url": "https://www.francetvinfo.fr/monde.rss"},
  {"source": "Franceinfo", "langue": "fr", "rubrique": "Politique", "url": "https://www.francetvinfo.fr/politique.rss"},
  {"source": "Le Devoir", "langue": "fr", "rubrique": "Manchettes", "url": "https://www.ledevoir.com/rss/manchettes.xml"},
- {"source": "Le Devoir", "langue": "fr", "rubrique": "Politique", "url": "https://www.ledevoir.com/rss/section/politique.xml"}
+ {"source": "Le Devoir", "langue": "fr", "rubrique": "Politique", "url": "https://www.ledevoir.com/rss/section/politique.xml"},
+ {"source": "Kotaku", "langue": "en", "rubrique": "", "url": "https://kotaku.com/rss"}
 ]
