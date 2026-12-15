@@ -19,10 +19,11 @@ DIR = Path(__file__).parent
 TXT = DIR / "txt"
 TXT.mkdir(exist_ok=True)
 UA = {"User-Agent": "Mozilla/5.0 (compatible; VeilleActu/1.0; lecteur personnel)", "Accept-Language": "fr,en"}
+# Cle : variable d'environnement VEILLE_CLE (tache cloud) ou fichier cle.txt (local, jamais publie).
 CLE_F = DIR / "cle.txt"
-if not CLE_F.exists():
-    CLE_F.write_text(base64.urlsafe_b64encode(os.urandom(32)).decode().rstrip("="), encoding="utf-8")
-_k = CLE_F.read_text(encoding="utf-8").strip()
+_k = os.environ.get("VEILLE_CLE", "").strip() or (CLE_F.read_text(encoding="utf-8").strip() if CLE_F.exists() else "")
+if not _k:
+    sys.exit("Pas de cle de lecture (VEILLE_CLE ou cle.txt) : textes non recuperes. Ne pas en creer une nouvelle.")
 KEY = base64.urlsafe_b64decode(_k + "=" * (-len(_k) % 4))
 KENC = hmac.new(KEY, b"enc", hashlib.sha256).digest()
 
