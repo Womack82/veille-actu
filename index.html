@@ -18,7 +18,7 @@ h1,h2,h3{font-family:var(--fh);font-weight:500;line-height:1.1;margin:0}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 header{border-bottom:3px solid var(--ink)}
 .mast{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:calc(18px + env(safe-area-inset-top)) 0 14px}
-.mast p{margin-top:2px}
+.mast p{margin-top:2px}.mast .ver{font-size:11px;opacity:.7}
 .gear{flex:none;display:grid;place-items:center;width:46px;height:46px;margin-top:4px;border-radius:50%;background:var(--card);color:var(--ink)}
 .gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
 .gear[aria-current=page]{background:var(--ink);color:var(--bg)}
@@ -137,7 +137,7 @@ header{border-bottom:0}
 </head>
 <body>
 <header><div class="wrap">
- <div class="mast"><div><h1>Veille actu</h1><p id="stamp">Chargement des nouvelles…</p></div>
+ <div class="mast"><div><h1>Veille actu</h1><p id="stamp">Chargement des nouvelles…</p><p class="ver">Version 3</p></div>
   <a href="#reglages" id="n-reg" class="gear" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.4 7.4 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 2.6-1.5l2.4 1 2-3.4-2-1.6Z"/></svg></a></div>
 </div></header>
 <main class="wrap cols">
