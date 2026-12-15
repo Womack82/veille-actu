@@ -178,6 +178,7 @@ header{border-bottom:0}
  <a href="#fil" id="n-fil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Le fil</a>
 </nav>
 <script>
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 /* zoom bloqué (Safari ignore user-scalable=no) */
 for(const ev of ["gesturestart","gesturechange"])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
