@@ -29,10 +29,15 @@ Heure de référence : Montréal. `TZ=America/Toronto date '+%H'` donne l'heure 
    - **Titre FR et résumé FR** : toujours vides. Les articles anglais (Kotaku) restent en anglais, sans traduction.
    - Omettre les publicités, les doublons exacts et tout contenu de sites d'extrême droite.
 4. `PYTHONIOENCODING=utf-8 python build.py` : fusionne dans `articles.json` (garde 3 jours).
+   Puis `PYTHONIOENCODING=utf-8 python doublons.py` : liste les nouveaux articles dont le titre ressemble à un autre
+   (même collecte ou collecte précédente) sans être dans le même groupe. Pour chaque paire sur le même événement précis,
+   ranger les articles ensemble : `python doublons.py ID=groupe ID=groupe` (plusieurs à la fois possible).
+   Réutiliser le groupe de l'un des deux s'il existe, sinon en créer un pour les deux. Ignorer les paires qui
+   partagent seulement un sujet ou une rubrique (ex. « Le monde en images » de deux jours différents).
    Puis `PYTHONIOENCODING=utf-8 python images.py` : note l'adresse du visuel de chaque nouvel article (aucune image n'est copiée,
    le site l'affiche depuis le média).
    Puis `PYTHONIOENCODING=utf-8 python textes.py` : récupère le texte complet des nouveaux articles, chiffré dans `txt/`
-   (mode lecture de l'app). Ordre obligatoire : build.py, images.py, textes.py.
+   (mode lecture de l'app). Ordre obligatoire : build.py, doublons.py, images.py, textes.py.
    Kotaku, Konbini et Le Monde bloquent les robots : ils sont exclus volontairement, ne jamais contourner un blocage.
    Ne jamais importer `build.py` depuis un autre script : il s'exécute à l'import.
 5. **Collecte du matin seulement** (avant 10 h, heure de Montréal) : écrire le résumé du jour.
