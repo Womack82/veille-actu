@@ -75,6 +75,7 @@ article.pic>.img{float:right;width:150px;margin:2px 0 8px 16px}
 /* matin */
 .brief{max-width:760px}
 .brief .intro{font-family:var(--fh);font-size:clamp(20px,2.6vw,25px);line-height:1.35;margin:10px 0 26px}
+.brief .intro+.intro{margin-top:-12px}
 .brief section{margin:0 0 26px}
 .brief h2{font-size:26px;padding-bottom:6px;border-bottom:2px solid var(--ink);margin-bottom:10px}
 .brief li{margin:0 0 12px}.brief li .th{font-size:12px;vertical-align:1px;margin-right:2px}
@@ -156,7 +157,7 @@ html:has(.pan[open]){overflow:hidden}
 </head>
 <body>
 <header><div class="wrap">
- <div class="mast"><div><h1>Veille actu</h1><p id="stamp">Chargement des nouvelles…</p><p class="ver">Version 5</p></div>
+ <div class="mast"><div><h1>Veille actu</h1><p id="stamp">Chargement des nouvelles…</p><p class="ver">Version 6</p></div>
   <a href="#reglages" id="n-reg" class="gear" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.4 7.4 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 2.6-1.5l2.4 1 2-3.4-2-1.6Z"/></svg></a></div>
 </div></header>
 <main class="wrap cols">
@@ -345,6 +346,8 @@ function renderFeed(){
 
 /* ---------- matin ---------- */
 let brief=null;
+/* introduction : une nouvelle par ligne (à défaut de retours à la ligne, une phrase par ligne) */
+const lignes=t=>{t=String(t||"").trim();return(t.includes("\n")?t:t.replace(/([^\s.][^\s.][.!?…]»?)\s+(?=[«"A-ZÀ-Ý0-9])/g,"$1\n")).split("\n").map(x=>x.trim()).filter(Boolean)};
 function renderBrief(b){
  if(b)brief=b;b=brief;if(!b)return;
  $("b-date").textContent="Résumé du "+(new Date(b.date+"T12:00").toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long",year:"numeric"}));
@@ -352,7 +355,7 @@ function renderBrief(b){
  /* lien vers la version française du même événement si elle existe */
  const best=a=>{if(!a)return null;const g=a.g?arts.filter(x=>x.g===a.g).sort(rank):[a];return g[0]||a};
  const secs=Array.isArray(b.sections)?b.sections:[];
- $("b-body").innerHTML=`<p class="intro">${esc(b.intro)}</p>`+secs.map(s=>`<section><h2>${esc(s.titre)}</h2><ul>${(Array.isArray(s.points)?s.points:[]).map(p=>{const u=safe(p.u);const a=best(byU.get(u));
+ $("b-body").innerHTML=lignes(b.intro).map(l=>`<p class="intro">${esc(l)}</p>`).join("")+secs.map(s=>`<section><h2>${esc(s.titre)}</h2><ul>${(Array.isArray(s.points)?s.points:[]).map(p=>{const u=safe(p.u);const a=best(byU.get(u));
   const href=a?rl(a):u,lab=a?a.s:(p.s||"Source");const th=a?a.th:p.th;
   return`<li>${Object.hasOwn(TH,th||"")?`<span class="th ${tc(th)}">${esc(TH[th])}</span> `:""}${esc(p.texte)} ${href?`<a class="src" href="${esc(href)}"${a?ext(a):' target="_blank" rel="noopener"'}>${esc(lab)}</a>`:""}</li>`}).join("")}</ul></section>`).join("");}
 

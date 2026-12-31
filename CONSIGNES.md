@@ -8,7 +8,7 @@ Heure de référence : Montréal. `TZ=America/Toronto date '+%H'` donne l'heure 
 
 1. À la racine du dépôt : `PYTHONIOENCODING=utf-8 python collect.py 14` (Bash).
    Cela écrit `nouveaux.json` : les articles des 14 dernières heures pas encore vus (`seen.json`, versionné).
-   Si 0 nouveau et que ce n'est pas la collecte du matin, arrêter.
+   Si 0 nouveau et que le résumé du jour existe déjà (voir étape 5), arrêter.
 2. Lire `nouveaux.json` (index, source, langue, titre, résumé) :
    `PYTHONIOENCODING=utf-8 python -c "import json;a=json.load(open('nouveaux.json',encoding='utf-8'));[print(i,'|',x['source'],x['rubrique'],'|',x['langue'],'|',x['titre'],'|',x['resume'][:160]) for i,x in enumerate(a)]"`
 3. Écrire `classif.txt` (le remplacer entièrement) : une ligne par article, champs séparés par `§` :
@@ -40,11 +40,14 @@ Heure de référence : Montréal. `TZ=America/Toronto date '+%H'` donne l'heure 
    (mode lecture de l'app). Ordre obligatoire : build.py, doublons.py, images.py, textes.py.
    Kotaku, Konbini et Le Monde bloquent les robots : ils sont exclus volontairement, ne jamais contourner un blocage.
    Ne jamais importer `build.py` depuis un autre script : il s'exécute à l'import.
-5. **Collecte du matin seulement** (avant 10 h, heure de Montréal) : écrire le résumé du jour.
+5. **Première collecte de la journée, quelle que soit l'heure** : écrire le résumé du jour.
+   - Le faire si le champ `date` de `matin.json` n'est pas la date du jour à Montréal (`TZ=America/Toronto date '+%F'`).
+     S'il est déjà à cette date, sauter cette étape. L'ordinateur est parfois éteint le matin : ne pas se fier à l'heure.
    - Les réglages de l'utilisateur restent dans son navigateur : rédiger avec niveau 3 partout, bonus +1 pour Québec et France,
      sauf préférences notées dans `preferences.txt` (s'il existe).
    - Lire `articles.json` (dernières 24 h).
-   - Écrire `brief_src.json` : `{"date":"AAAA-MM-JJ","intro":"2-3 phrases","sections":[{"titre":"…","points":[{"texte":"…","u":"https://…","s":"Source","th":"inter"}]}]}`
+   - Écrire `brief_src.json` : `{"date":"AAAA-MM-JJ","intro":"Nouvelle 1.\nNouvelle 2.\nNouvelle 3.","sections":[{"titre":"…","points":[{"texte":"…","u":"https://…","s":"Source","th":"inter"}]}]}`
+     L'introduction présente 2 ou 3 nouvelles, une par ligne, séparées par `\n` : l'app passe à la ligne entre chacune.
      Chaque point a son thème `th` (mêmes codes que la classification) : l'app l'affiche en pastille de couleur.
      Sections : « À savoir absolument », « Québec et Canada », « France », « Monde », puis les thèmes où le niveau est à 4 ou 5 (ex. « Tech, culture et jeux vidéo »).
      Respecter les niveaux : un thème à 1 n'apparaît que pour les importances 5. Mettre en avant les mots-clés suivis, exclure les bannis.
