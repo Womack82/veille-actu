@@ -17,9 +17,8 @@ a{color:inherit}
 h1,h2,h3{font-family:var(--fh);font-weight:500;line-height:1.1;margin:0}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 header{border-bottom:3px solid var(--ink)}
-.mast{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:calc(18px + env(safe-area-inset-top)) 0 14px}
-.mast p{margin-top:2px}.mast .ver{font-size:11px;opacity:.7}
-.gear{flex:none;display:grid;place-items:center;width:46px;height:46px;margin-top:4px;border-radius:50%;background:var(--card);color:var(--ink)}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(18px + env(safe-area-inset-top)) 0 0}
+.gear{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--card);color:var(--ink)}
 .gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
 .gear[aria-current=page]{background:var(--ink);color:var(--bg)}
 .barre-bas{position:fixed;z-index:20;left:calc(16px + env(safe-area-inset-left));right:calc(16px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));
@@ -31,8 +30,7 @@ header{border-bottom:3px solid var(--ink)}
 .barre-bas a[aria-current=page]{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
 @media (prefers-reduced-transparency:reduce){.barre-bas{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}}
 .mast h1{font-size:clamp(34px,6vw,52px);letter-spacing:-.01em}
-.mast p{margin:0;color:var(--mute);font-size:14px}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;padding-top:26px;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;padding-top:14px;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .wrap{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}#side{display:none}#side.on{display:block}}
 .view[hidden]{display:none}
@@ -157,7 +155,7 @@ html:has(.pan[open]){overflow:hidden}
 </head>
 <body>
 <header><div class="wrap">
- <div class="mast"><div><h1>Veille actu</h1><p id="stamp">Chargement des nouvelles…</p><p class="ver">Version 6</p></div>
+ <div class="mast"><h1>Veille actu</h1>
   <a href="#reglages" id="n-reg" class="gear" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.4 7.4 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 2.6-1.5l2.4 1 2-3.4-2-1.6Z"/></svg></a></div>
 </div></header>
 <main class="wrap cols">
@@ -187,6 +185,7 @@ html:has(.pan[open]){overflow:hidden}
   <div class="rg"><h3>Lecture dans l'app</h3><p class="legend" id="k-etat" style="margin-bottom:6px"></p>
    <form class="kw" id="f-cle"><input id="i-cle" type="password" autocomplete="off" aria-label="Clé de lecture" placeholder="Colle ta clé de lecture"><button>Activer</button></form></div>
   <p class="legend" id="savenote"></p>
+  <p class="legend">Version 7</p>
  </aside>
 </main>
 <dialog class="pan" id="pan" aria-labelledby="pan-titre"></dialog>
@@ -398,8 +397,7 @@ renderPrefs();route();renderFeed();
 function charger(){const bust="?t="+Date.now();
 fetch("articles.json"+bust,{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(x=>{
  const fresh=(Array.isArray(x.articles)?x.articles:[]).filter(a=>a&&safe(a.u));
- $("stamp").textContent=x.maj?"Dernière collecte : "+new Date(x.maj).toLocaleString("fr-CA",{weekday:"long",hour:"2-digit",minute:"2-digit"}):"";
- const first=!arts.length;arts=fresh;renderFeed();renderBrief();if(first&&cur==="lire")openReader(location.hash.slice(6))}).catch(()=>{$("stamp").textContent="Aucune collecte pour l'instant."});
+ const first=!arts.length;arts=fresh;renderFeed();renderBrief();if(first&&cur==="lire")openReader(location.hash.slice(6))}).catch(()=>{});
 fetch("matin.json"+bust,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(renderBrief).catch(()=>{})}
 charger();window.vaRecharger=charger;
 $("savenote").textContent="Réglages gardés sur cet appareil.";
