@@ -2,7 +2,7 @@
 
 Site : https://womack82.github.io/veille-actu/ (GitHub Pages, dépôt public Womack82/veille-actu, branche main)
 Dossier : la racine du dépôt (la tâche tourne dans le cloud, sur une copie fraîche du dépôt).
-Heure de référence : Montréal. `TZ=America/Toronto date '+%H'` donne l'heure locale.
+Heure de référence : Montréal. `TZ=EST5EDT,M3.2.0,M11.1.0 date '+%H'` donne l'heure locale (ne pas écrire `America/Toronto` : sous Windows, Git Bash répond alors en UTC).
 
 ## Étapes (à chaque collecte)
 
@@ -41,7 +41,7 @@ Heure de référence : Montréal. `TZ=America/Toronto date '+%H'` donne l'heure 
    Kotaku, Konbini et Le Monde bloquent les robots : ils sont exclus volontairement, ne jamais contourner un blocage.
    Ne jamais importer `build.py` depuis un autre script : il s'exécute à l'import.
 5. **Première collecte de la journée, quelle que soit l'heure** : écrire le résumé du jour.
-   - Le faire si le champ `date` de `matin.json` n'est pas la date du jour à Montréal (`TZ=America/Toronto date '+%F'`).
+   - Le faire si le champ `date` de `matin.json` n'est pas la date du jour à Montréal (`TZ=EST5EDT,M3.2.0,M11.1.0 date '+%F'`).
      S'il est déjà à cette date, sauter cette étape. L'ordinateur est parfois éteint le matin : ne pas se fier à l'heure.
    - Les réglages de l'utilisateur restent dans son navigateur : rédiger avec niveau 3 partout, bonus +1 pour Québec et France,
      sauf préférences notées dans `preferences.txt` (s'il existe).
